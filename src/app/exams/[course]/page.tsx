@@ -61,6 +61,30 @@ const titleFromSlug = (slug: string): string => {
     .join(" ");
 };
 
+const formatExamDate = (dateStr?: string): string => {
+  if (!dateStr || dateStr === "N/A" || dateStr === "TBA") return "N/A";
+  
+  try {
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return dateStr;
+    
+    const day = date.getDate();
+    const month = date.toLocaleDateString("en-IN", { month: "long" });
+    const year = date.getFullYear();
+    
+    // Add ordinal suffix (st, nd, rd, th)
+    const getOrdinal = (n: number) => {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+    
+    return `${getOrdinal(day)} ${month}, ${year}`;
+  } catch {
+    return dateStr;
+  }
+};
+
 export default function ExamsByCourse({ params }: { params: Promise<{ course: string }> }) {
   const { course: rawCourse } = use(params);
   const course = rawCourse === "exams.html" ? "overall" : rawCourse;
@@ -336,43 +360,56 @@ export default function ExamsByCourse({ params }: { params: Promise<{ course: st
              ) : (
                filteredExams.map((exam) => {
                  const detailsHref = exam.slug ? `/exam/${exam.slug}` : exam.detailsUrl || `/exam/${exam.id}`;
+                 const examYear = new Date().getFullYear();
+                 const examTitle = exam.title || exam.shortName || "Exam";
+                 const examShortName = exam.shortName || exam.title || "—";
+                 const examCourse = exam.course || resolvedCourseName || "—";
+                 const examDate = formatExamDate(exam.examDate);
+                 
                  return (
-                   <div key={exam.id} className="listing_data_card">
-                     <Link href={detailsHref} className="logo_and_info">
+                   <div key={exam.id} className="listing_data_card exam-card-modern">
+                     <div className="exam-card-header">
                        {exam.logo && (
-                         <Image
-                           src={exam.logo}
-                           alt={`${exam.shortName || exam.title || "Exam"} Logo`}
-                           width={80}
-                           height={80}
-                           className="object-contain"
-                           priority={false}
-                         />
+                         <div className="exam-logo-wrapper">
+                           <Image
+                             src={exam.logo}
+                             alt={`${examShortName} Logo`}
+                             width={80}
+                             height={80}
+                             className="exam-logo"
+                             priority={false}
+                           />
+                         </div>
                        )}
-                       <div className="listing_card_info">
-                         <h3>{exam.title || exam.shortName || "Exam"}</h3>
-                         <div className="span_info">
-                           <span>{exam.shortName || "—"}</span>
-                         </div>
+                       <div className="exam-title-wrapper">
+                         <h3 className="exam-name">{examTitle}</h3>
+                         {examShortName !== examTitle && (
+                           <span className="exam-short-name">{examShortName}</span>
+                         )}
+                         <span className="exam-year">- {examYear}</span>
                        </div>
-                     </Link>
+                     </div>
  
-                     <div className="listing_second_info">
-                       <div className="info_and_cta">
-                         <div>
-                           <span>Course</span>
-                          <p>{exam.course || resolvedCourseName || "—"}</p>
+                     <div className="exam-card-body">
+                       <div className="exam-info-row">
+                         <div className="exam-info-item">
+                           <span className="exam-info-label">Course</span>
+                           <p className="exam-info-value">{examCourse}</p>
                          </div>
-                         <Link href={detailsHref} className="open-modal trackCTA">
-                           More Details
-                         </Link>
-                       </div>
-                       <div className="info_and_cta">
-                         <div>
-                           <span>Exam Date</span>
-                           <p>{exam.examDate || "TBA"}</p>
+                         <div className="exam-info-item">
+                           <span className="exam-info-label">Exam Date</span>
+                           <p className="exam-info-value">{examDate}</p>
                          </div>
                        </div>
+                     </div>
+
+                     <div className="exam-card-footer">
+                       <button className="exam-btn-get-updates">
+                         Get Updates
+                       </button>
+                       <Link href={detailsHref} className="exam-btn-more-details">
+                         More Details
+                       </Link>
                      </div>
                    </div>
                  );

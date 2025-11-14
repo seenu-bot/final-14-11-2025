@@ -1,11 +1,119 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { doc, getDoc, collection, addDoc, serverTimestamp, getDocs } from "firebase/firestore";
+import { doc, getDoc, collection, addDoc, serverTimestamp, getDocs, query } from "firebase/firestore";
 import { db } from "@/firebase/firebase";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Image from "next/image";
+
+type Scholarship = {
+  id: string;
+  title: string;
+  provider?: string;
+  amount?: string;
+  deadline?: string;
+  description?: string;
+  eligibility?: string;
+  applicationLink?: string;
+  courses: string[];
+  levels: string[];
+};
+
+const getValidImageUrl = (images?: string[]) => {
+  if (!Array.isArray(images)) return undefined;
+  for (const img of images) {
+    if (!img) continue;
+    try {
+      const parsed = new URL(img);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.toString();
+      }
+    } catch {
+      continue;
+    }
+  }
+  return undefined;
+};
+
+const splitToArray = (value: any): string[] => {
+  if (!value) return [];
+  if (Array.isArray(value)) {
+    return value.map((item) => item?.toString().trim()).filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [value.toString().trim()].filter(Boolean);
+};
+
+const mapDocToScholarship = (doc: any): Scholarship => {
+  const data = doc.data();
+  return {
+    id: doc.id,
+    title:
+      data.title ||
+      data.name ||
+      data.scholarshipName ||
+      "Scholarship Program",
+    provider:
+      data.provider || data.organisation || data.organization || data.university,
+    amount: data.amount || data.scholarshipAmount || data.amountText,
+    deadline: data.deadline || data.lastDate || data.applicationDeadline,
+    description: data.description || data.summary,
+    eligibility: data.eligibility || data.criteria,
+    applicationLink: data.applicationLink || data.applyUrl || data.url,
+    courses: splitToArray(
+      data.courses || data.course || data.eligibleCourses || data.courseName
+    ),
+    levels: splitToArray(
+      data.academicLevels || data.academicLevel || data.level || data.levels
+    ),
+  };
+};
+
+const normalizeString = (str: string): string => {
+  return str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+};
+
+const matchesCourse = (scholarship: Scholarship, courseName?: string, courseLevel?: string): boolean => {
+  const normalizedCourseName = courseName ? normalizeString(courseName) : "";
+  const normalizedCourseLevel = courseLevel ? normalizeString(courseLevel) : "";
+  
+  // Check if course name matches any scholarship course
+  const courseMatch = scholarship.courses.some((schCourse) => {
+    const normalized = normalizeString(schCourse);
+    return (
+      normalized.includes("bba") ||
+      normalized.includes("bachelor") ||
+      normalized.includes("business") ||
+      normalizedCourseName.includes(normalized) ||
+      normalized.includes(normalizedCourseName)
+    );
+  });
+  
+  // Check if course level matches
+  const levelMatch = scholarship.levels.some((schLevel) => {
+    const normalized = normalizeString(schLevel);
+    return (
+      normalized.includes("undergraduate") ||
+      normalized.includes("ug") ||
+      normalized.includes("bachelor") ||
+      normalizedCourseLevel.includes(normalized) ||
+      normalized.includes(normalizedCourseLevel)
+    );
+  });
+  
+  // Match if either course name or level matches, or if no filters specified (show all)
+  return courseMatch || levelMatch || (scholarship.courses.length === 0 && scholarship.levels.length === 0);
+};
 
 export default function BbaCoursePage() {
   // Fixed course ID to mirror /course/WKMqwNPRCsMQqUwAEzoC
@@ -15,6 +123,7 @@ export default function BbaCoursePage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [comments, setComments] = useState<any[]>([]);
   const [newComment, setNewComment] = useState<string>("");
+  const [scholarships, setScholarships] = useState<Scholarship[]>([]);
 
   const fetchCourseDetails = async () => {
     try {
@@ -42,6 +151,23 @@ export default function BbaCoursePage() {
     }
   };
 
+  const fetchScholarships = async (courseName?: string, courseLevel?: string) => {
+    try {
+      const q = query(collection(db, "scholarships"));
+      const querySnapshot = await getDocs(q);
+      const allScholarships = querySnapshot.docs.map(mapDocToScholarship);
+      
+      // Filter scholarships that match the BBA course
+      const matchedScholarships = allScholarships.filter((scholarship) =>
+        matchesCourse(scholarship, courseName, courseLevel)
+      );
+      
+      setScholarships(matchedScholarships);
+    } catch (err) {
+      console.error("Error fetching scholarships:", err);
+    }
+  };
+
   const addComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim()) return;
@@ -62,6 +188,12 @@ export default function BbaCoursePage() {
     fetchComments();
   }, []);
 
+  useEffect(() => {
+    if (course) {
+      fetchScholarships(course.courseName, course.courseLevel);
+    }
+  }, [course]);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen bg-gray-50">
@@ -80,6 +212,8 @@ export default function BbaCoursePage() {
       </div>
     );
   }
+
+  const coverImage = getValidImageUrl(course.media?.images);
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -108,10 +242,10 @@ export default function BbaCoursePage() {
                   : course.publishDate}
               </p>
             </div>
-            {course.media?.images?.[0] && (
+            {coverImage && (
               <div className="w-40 h-28 relative mt-4 md:mt-0">
                 <Image
-                  src={course.media.images[0]}
+                  src={coverImage}
                   alt={course.courseName || "Course Image"}
                   fill
                   className="object-cover rounded-lg"
@@ -151,12 +285,51 @@ export default function BbaCoursePage() {
           <div className="bg-white p-6 rounded-2xl shadow-sm border">
             <h2 className="text-xl font-semibold mb-3 text-gray-800">Admission & Scholarships</h2>
             <p className="text-gray-600 mb-3">{course.admissionProcess}</p>
-            <h3 className="font-medium text-gray-800 mb-2">Scholarships Available:</h3>
-            <ul className="list-disc pl-5 text-gray-700">
-              {course.scholarships?.map((s: string, i: number) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ul>
+            <h3 className="font-medium text-gray-800 mb-3">Scholarships Available:</h3>
+            {scholarships.length > 0 ? (
+              <div className="space-y-4">
+                {scholarships.map((scholarship) => (
+                  <div key={scholarship.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+                    <h4 className="font-semibold text-gray-900 mb-2">{scholarship.title}</h4>
+                    {scholarship.provider && (
+                      <p className="text-sm text-gray-600 mb-1">
+                        <span className="font-medium">Provider:</span> {scholarship.provider}
+                      </p>
+                    )}
+                    {scholarship.amount && (
+                      <p className="text-sm text-gray-600 mb-1">
+                        <span className="font-medium">Amount:</span> {scholarship.amount}
+                      </p>
+                    )}
+                    {scholarship.deadline && (
+                      <p className="text-sm text-gray-600 mb-1">
+                        <span className="font-medium">Deadline:</span> {scholarship.deadline}
+                      </p>
+                    )}
+                    {scholarship.description && (
+                      <p className="text-sm text-gray-700 mt-2 mb-2">{scholarship.description}</p>
+                    )}
+                    {scholarship.eligibility && (
+                      <p className="text-xs text-gray-600 mb-2">
+                        <span className="font-medium">Eligibility:</span> {scholarship.eligibility}
+                      </p>
+                    )}
+                    {scholarship.applicationLink && (
+                      <a
+                        href={scholarship.applicationLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-sm text-red-700 hover:underline font-medium"
+                      >
+                        Apply Now →
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-sm">No scholarships available at the moment.</p>
+            )}
           </div>
         </section>
 

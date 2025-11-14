@@ -76,15 +76,7 @@ export const navigationData = [
       },
       {
         title: "Related Exams",
-        links: [
-          { label: "CAT", url: "exams/cat.html" },
-          { label: "MAT", url: "exams/mat.html" },
-          { label: "XAT", url: "exams/xat.html" },
-          { label: "SNAP", url: "exams/snap.html" },
-          { label: "CMAT", url: "exams/cmat.html" },
-          { label: "NMAT", url: "exams/nmat.html" },
-          { label: "IBSAT", url: "exams/ibsat.html" },
-        ],
+        links: [], // Will be populated dynamically from Firestore
       },
     ],
   },

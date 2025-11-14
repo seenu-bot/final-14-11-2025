@@ -9,6 +9,22 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Image from "next/image";
 
+const getValidImageUrl = (images) => {
+  if (!Array.isArray(images)) return undefined;
+  for (const img of images) {
+    if (!img) continue;
+    try {
+      const parsed = new URL(img);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.toString();
+      }
+    } catch {
+      continue;
+    }
+  }
+  return undefined;
+};
+
 export default function CourseDetailsPage({ params }) {
  // ✅ unwrap params with React.use() for future-proof Next.js compatibility
   const { id } = use(params);
@@ -88,6 +104,8 @@ export default function CourseDetailsPage({ params }) {
     );
   }
 
+  const coverImage = getValidImageUrl(course.media?.images);
+
   return (
     <main className="min-h-screen bg-gray-50">
       <Header />
@@ -115,18 +133,18 @@ export default function CourseDetailsPage({ params }) {
                   : course.publishDate}
               </p>
             </div>
-           {course.media?.images?.[0] && (
-  <div className="w-40 h-28 relative mt-4 md:mt-0">
-    <Image
-      src={course.media.images[0]}
-      alt={course.courseName || "Course Image"}
-      fill
-      className="object-cover rounded-lg"
-      sizes="(max-width: 768px) 100vw, 200px"
-      priority={false}
-    />
-  </div>
-)}
+            {coverImage && (
+              <div className="w-40 h-28 relative mt-4 md:mt-0">
+                <Image
+                  src={coverImage}
+                  alt={course.courseName || "Course Image"}
+                  fill
+                  className="object-cover rounded-lg"
+                  sizes="(max-width: 768px) 100vw, 200px"
+                  priority={false}
+                />
+              </div>
+            )}
           </div>
         </div>
 

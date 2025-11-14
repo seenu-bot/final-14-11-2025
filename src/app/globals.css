@@ -4102,15 +4102,24 @@ form .select_searchbox .search_list li {
 /* =========================
    Exams Listing Page Styles
    ========================= */
-#exam_listing_wrapper.common_listing_wrapper {
+#exam_listing_wrapper.common_listing_wrapper,
+#scholarship_listing_wrapper.common_listing_wrapper,
+#internship_listing_wrapper.common_listing_wrapper,
+#jobs_listing_wrapper.common_listing_wrapper {
     margin: 24px auto;
 }
 
-#exam_listing_wrapper h1 {
+#exam_listing_wrapper h1,
+#scholarship_listing_wrapper h1,
+#internship_listing_wrapper h1,
+#jobs_listing_wrapper h1 {
     margin-bottom: 12px;
 }
 
-#exam_listing_wrapper .main_listing_wrapper {
+#exam_listing_wrapper .main_listing_wrapper,
+#scholarship_listing_wrapper .main_listing_wrapper,
+#internship_listing_wrapper .main_listing_wrapper,
+#jobs_listing_wrapper .main_listing_wrapper {
     display: grid;
     grid-template-columns: 280px 1fr;
     gap: 24px;
@@ -4119,13 +4128,14 @@ form .select_searchbox .search_list li {
 
 /* Filter panel (left) */
 #listing_filter_wrapper {
-    position: sticky;
-    top: 80px;
+    position: static;
+    top: auto;
     height: max-content;
     background: #fff;
-    border: 1px solid rgba(0,0,0,.08);
-    border-radius: 12px;
-    padding: 16px;
+    border-radius: 0;
+    padding: 24px;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: none;
 }
 
 #listing_filter_wrapper .fileter_closer {
@@ -4156,7 +4166,62 @@ form .select_searchbox .search_list li {
 #listing_filter_wrapper .radio_input {
     margin-bottom: 8px;
     font-size: 14px;
-    color: #555;
+    color: #4b5563;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+#listing_filter_wrapper .radio_input input[type="radio"] {
+    accent-color: #a03318;
+}
+
+#listing_filter_wrapper .listing_filter_div {
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+#listing_filter_wrapper input[type="text"],
+#listing_filter_wrapper select {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 14px;
+    background: #fff;
+}
+
+#listing_filter_wrapper select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #9ca3af 50%), linear-gradient(135deg, #9ca3af 50%, transparent 50%);
+    background-position: calc(100% - 16px) calc(50% - 3px), calc(100% - 11px) calc(50% - 3px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+}
+
+#listing_filter_wrapper .search_wrapper {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 10px;
+}
+
+#listing_filter_wrapper .search_wrapper .filterSearchText {
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 8px 0;
+}
+
+#listing_filter_wrapper .search_wrapper .filterUrlDiv {
+    max-height: 200px;
+    overflow: auto;
+    padding-top: 8px;
 }
 
 /* Listing cards (right) */
@@ -4205,6 +4270,176 @@ form .select_searchbox .search_list li {
     margin-top: 4px;
 }
 
+/* Modern Exam Card Design */
+.exam-card-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+.exam-card-modern:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.exam-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.exam-logo-wrapper {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 6px;
+}
+
+.exam-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.exam-title-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.exam-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.exam-short-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.exam-year {
+    font-size: 12px;
+    font-weight: 500;
+    color: #9ca3af;
+}
+
+.exam-card-body {
+    padding-top: 8px;
+    border-top: 1px solid #f1f1f1;
+}
+
+.exam-info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.exam-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.exam-info-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.exam-info-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.exam-card-footer {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f1f1;
+}
+
+.exam-btn-get-updates {
+    flex: 1;
+    padding: 8px 12px;
+    background: #fff;
+    border: 2px solid #a03318;
+    color: #a03318;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.exam-btn-get-updates:hover {
+    background: #fef2f2;
+    border-color: #c2410c;
+    color: #c2410c;
+}
+
+.exam-btn-more-details {
+    flex: 1;
+    padding: 8px 12px;
+    background: #a03318;
+    border: 2px solid #a03318;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.exam-btn-more-details:hover {
+    background: #c2410c;
+    border-color: #c2410c;
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .exam-card-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .exam-title-wrapper {
+        align-items: center;
+    }
+
+    .exam-info-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .exam-card-footer {
+        flex-direction: column;
+    }
+}
+
 .listing_second_info {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -4248,12 +4483,594 @@ form .select_searchbox .search_list li {
     cursor: pointer;
 }
 
+.listing_third_info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #f1f1f1;
+}
+
+.listing_third_info a {
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.listing_third_info a:hover {
+    opacity: 0.8;
+}
+
+.internship_card_grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.internship_card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.internship_card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.internship_company {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.internship_meta_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.internship_meta_grid span {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.internship_meta_grid p {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.internship_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.internship_actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.secondary_btn,
+.apply_btn {
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-weight: 600;
+    transition: all .2s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.secondary_btn {
+    border-color: #a03318;
+    color: #a03318;
+    background: #fff;
+}
+
+.secondary_btn:hover {
+    background: rgba(160,51,24,0.05);
+}
+
+.apply_btn {
+    background: #a03318;
+    color: #fff;
+}
+
+.apply_btn:hover {
+    background: #7e260f;
+}
+
+.apply_btn.disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.more_details_btn {
+    border: none;
+    background: transparent;
+    color: #a03318;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 0;
+    text-align: left;
+}
+
+.more_details_btn:hover {
+    text-decoration: underline;
+}
+
+.internship_modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.internship_modal_backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+}
+
+.internship_modal_content {
+    position: relative;
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px;
+    width: min(420px, calc(100% - 32px));
+    z-index: 51;
+    box-shadow: 0 25px 50px rgba(0,0,0,.15);
+}
+
+.internship_modal_content h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.modal_subtitle {
+    color: #6b7280;
+    margin-bottom: 16px;
+}
+
+.modal_close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.internship_form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.internship_form label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.internship_form input {
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.phone_input {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+}
+
+.phone_input span {
+    padding: 0 12px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.phone_input input {
+    border: none;
+    flex: 1;
+    border-left: 1px solid #e5e7eb;
+    border-radius: 0 10px 10px 0;
+}
+
+.internship_card_grid .secondary_btn,
+.internship_card_grid .apply_btn {
+    flex: 1;
+    text-align: center;
+}
+
+.job_quick_filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.job_quick_filters button {
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.job_quick_filters button.active,
+.job_quick_filters button:hover {
+    border-color: #a03318;
+    color: #a03318;
+}
+
+.job_card_header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.job_card_logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #475569;
+    overflow: hidden;
+}
+
+.job_card_logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.job_location_text {
+    font-size: 14px;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pagination {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.pagination button {
+    border: 1px solid #e5e7eb;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.pagination button.active {
+    background: #a03318;
+    color: #fff;
+    border-color: #a03318;
+}
+
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.job_detail_layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) 320px;
+    gap: 24px;
+}
+
+.job_detail_main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.job_detail_sidebar {
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+}
+
+.job_detail_header {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.job_detail_header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.job_detail_header .company_name {
+    font-size: 18px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.job_action_row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.job_info_badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.job_info_badges span {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.job_detail_section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 20px;
+}
+
+.job_detail_section h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.job_detail_section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+.job_detail_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.job_perk_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.job_perk_chip {
+    background: #fef2f2;
+    color: #b45309;
+    border: 1px solid #fee2e2;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.job_perk_chip.subtle {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #e2e8f0;
+}
+
+.job_numbered_list,
+.job_bullet_list {
+    margin-left: 20px;
+    color: #374151;
+    line-height: 1.7;
+}
+
+.job_numbered_list {
+    list-style: decimal;
+}
+
+.job_bullet_list {
+    list-style: disc;
+}
+
+.similar_jobs_card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.similar_jobs_card h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.similar_job_entry {
+    border: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.similar_job_title {
+    font-weight: 600;
+    color: #111827;
+}
+
+.similar_job_company {
+    color: #a03318;
+    font-weight: 600;
+}
+
+.similar_job_meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.similar_job_actions {
+    display: flex;
+    gap: 8px;
+}
+
+.detail_table {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.detail_row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+.detail_row:last-child {
+    border-bottom: none;
+}
+
+.detail_row span {
+    font-weight: 600;
+    color: #6b21a8;
+}
+
+.detail_row p {
+    margin-left: 16px;
+    color: #374151;
+    text-align: right;
+}
+
+.provider_card,
+.toc_card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.toc_card ul {
+    list-style: disc;
+    margin-left: 16px;
+    color: #374151;
+}
+
+.toc_card a {
+    color: #a03318;
+}
+
+.job_sticky_bar {
+    position: sticky;
+    bottom: 0;
+    background: #111827;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 0;
+    margin-top: 16px;
+    z-index: 20;
+}
+
+.job_sticky_bar span {
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .internship_meta_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .internship_actions {
+        flex-direction: column;
+    }
+    .job_detail_layout {
+        grid-template-columns: 1fr;
+    }
+    .job_detail_sidebar {
+        position: static;
+    }
+    .job_sticky_bar {
+        flex-direction: column;
+        gap: 12px;
+        border-radius: 0;
+    }
+}
+
 /* Responsive */
 @media (max-width: 992px) {
-    #exam_listing_wrapper .main_listing_wrapper {
+    #exam_listing_wrapper .main_listing_wrapper,
+    #scholarship_listing_wrapper .main_listing_wrapper,
+    #internship_listing_wrapper .main_listing_wrapper,
+    #jobs_listing_wrapper .main_listing_wrapper {
         grid-template-columns: 1fr;
     }
     .listing_second_info {
         grid-template-columns: 1fr;
     }
+}
+
+.tag_chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tag_chip.subtle {
+    background: #f9fafb;
+    border: 1px solid rgba(0,0,0,0.05);
+    color: #6b7280;
 }

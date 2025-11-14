@@ -10,6 +10,11 @@ const nextConfig = {
         hostname: 'd13loartjoc1yn.cloudfront.net',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'example.com',
+        pathname: '/**',
+      },
     ],
   },
   async rewrites() {

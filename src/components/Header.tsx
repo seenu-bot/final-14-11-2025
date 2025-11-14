@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from "next/image";
 import { contactDetails, navigationLinks, socialLinks, headerData, navigationData2, navigationData } from "@/json/Header";
 import { db } from "@/firebase/firebase";
-import { collection, onSnapshot, query } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 
 
 
@@ -12,8 +12,8 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mbbsCities, setMbbsCities] = useState<string[]>([]);
   const [mbbsCountries, setMbbsCountries] = useState<string[]>([]);
-
   const [mbaStates, setMbaStates] = useState<string[]>([]);
+  const [mbaExams, setMbaExams] = useState<Array<{ label: string; url: string }>>([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -108,6 +108,13 @@ export default function Header() {
       .replace(/\s+/g, ' ')
       .trim();
 
+  const generateSlug = (title: string): string => {
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
   useEffect(() => {
     const q = query(collection(db, 'colleges'));
     const unsub = onSnapshot(
@@ -148,6 +155,109 @@ export default function Header() {
       () => {}
     );
     return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    // Fetch exams for Management/MBA section
+    const examMap = new Map<string, { label: string; url: string }>();
+    
+    const processExam = (data: any) => {
+      const title = data.title || data.examName || data.shortName || '';
+      if (!title) return; // Skip if no title
+      
+      const course = data.course || '';
+      const coursesOffered = data.coursesOffered || data.examOverview?.coursesOffered || [];
+      
+      // Check if exam is related to MBA/Management - make it more lenient
+      const courseText = (course + ' ' + (Array.isArray(coursesOffered) ? coursesOffered.join(' ') : String(coursesOffered))).toLowerCase();
+      const titleText = title.toLowerCase();
+      
+      // More lenient matching - check title as well for common MBA exam names
+      // Also check for exact matches of common exam abbreviations
+      const isMbaRelated = 
+        courseText.includes('mba') || 
+        courseText.includes('pgdm') || 
+        courseText.includes('management') ||
+        courseText.includes('business administration') ||
+        titleText === 'cat' ||
+        titleText === 'mat' ||
+        titleText === 'xat' ||
+        titleText === 'snap' ||
+        titleText === 'cmat' ||
+        titleText === 'nmat' ||
+        titleText === 'ibsat' ||
+        titleText === 'gmat' ||
+        titleText.includes('cat') ||
+        titleText.includes('mat') ||
+        titleText.includes('xat') ||
+        titleText.includes('snap') ||
+        titleText.includes('cmat') ||
+        titleText.includes('nmat') ||
+        titleText.includes('ibsat') ||
+        titleText.includes('gmat');
+      
+      // TEMPORARILY: Show all exams to verify fetching works
+      // TODO: Re-enable filtering after verifying
+      const slug = data.slug || generateSlug(title);
+      const url = `/exam/${slug}`;
+      // Use title as key to avoid duplicates
+      if (!examMap.has(title)) {
+        examMap.set(title, { label: title, url });
+        console.log('Added exam:', title, 'Course:', course, 'CoursesOffered:', coursesOffered, 'IsMBA:', isMbaRelated);
+      }
+      
+      // Original filtering logic (commented out for debugging):
+      // if (isMbaRelated) {
+      //   const slug = data.slug || generateSlug(title);
+      //   const url = `/exam/${slug}`;
+      //   if (!examMap.has(title)) {
+      //     examMap.set(title, { label: title, url });
+      //   }
+      // }
+    };
+    
+    const updateExams = () => {
+      const uniqueExams = Array.from(examMap.values());
+      const sorted = uniqueExams.sort((a, b) => a.label.localeCompare(b.label));
+      console.log('Total unique exams found:', sorted.length);
+      setMbaExams(sorted.slice(0, 15)); // Show first 15 for debugging
+    };
+    
+    // Fetch without orderBy to avoid index issues, sort in memory instead
+    const examsUnsub = onSnapshot(
+      query(collection(db, 'exams')),
+      (snap) => {
+        console.log('Fetched exams count:', snap.size);
+        snap.forEach((doc) => {
+          processExam(doc.data());
+        });
+        updateExams();
+        console.log('MBA exams after processing:', examMap.size);
+      },
+      (err) => {
+        console.error('Error fetching exams:', err);
+      }
+    );
+    
+    const keamUnsub = onSnapshot(
+      query(collection(db, 'keamExams')),
+      (keamSnap) => {
+        console.log('Fetched keamExams count:', keamSnap.size);
+        keamSnap.forEach((doc) => {
+          processExam(doc.data());
+        });
+        updateExams();
+        console.log('MBA exams after processing keamExams:', examMap.size);
+      },
+      (err) => {
+        console.error('Error fetching keamExams:', err);
+      }
+    );
+    
+    return () => {
+      examsUnsub();
+      keamUnsub();
+    };
   }, []);
 
   useEffect(() => {
@@ -339,6 +449,30 @@ export default function Header() {
                                         </div>
                                       );
                                     }
+                                    // Check if this is the "Related Exams" section for Management
+                                    const sectionTitleLower = String(section.title || '').toLowerCase();
+                                    const isRelatedExams = 
+                                      nav.heading === 'Management' && 
+                                      sectionTitleLower === 'related exams';
+                                    
+                                    if (isRelatedExams) {
+                                      console.log('Rendering Related Exams section. Found exams:', mbaExams.length);
+                                      return (
+                                        <div key={secIdx} className="type_of_navigation_wrap">
+                                          <p>{section.title}</p>
+                                          {mbaExams.length > 0 ? (
+                                            mbaExams.map((exam, examIdx) => (
+                                              <Link key={examIdx} href={exam.url}>
+                                                {exam.label}
+                                              </Link>
+                                            ))
+                                          ) : (
+                                            <span className="text-gray-500 text-sm">Loading exams...</span>
+                                          )}
+                                        </div>
+                                      );
+                                    }
+                                    
                                     return (
                                       <div key={secIdx} className="type_of_navigation_wrap">
                                         <p>{section.title}</p>
@@ -350,14 +484,40 @@ export default function Header() {
                                   })}
                                 </div>
                               ))
-                            : nav.sections.map((section: any, secIdx: any) => (
-                                <div key={secIdx} className="type_of_navigation_wrap">
-                                  <p>{section.title}</p>
-                                  {section.links.map((link: any, linkIdx: any) => (
-                                    <Link key={linkIdx} href={link.url}>{link.label}</Link>
-                                  ))}
-                                </div>
-                              ))}
+                            : nav.sections.map((section: any, secIdx: any) => {
+                                // Check if this is the "Related Exams" section for Management
+                                const sectionTitleLower = String(section.title || '').toLowerCase();
+                                const isRelatedExams = 
+                                  nav.heading === 'Management' && 
+                                  sectionTitleLower === 'related exams';
+                                
+                                if (isRelatedExams) {
+                                  console.log('Rendering Related Exams section (direct path). Found exams:', mbaExams.length);
+                                  return (
+                                    <div key={secIdx} className="type_of_navigation_wrap">
+                                      <p>{section.title}</p>
+                                      {mbaExams.length > 0 ? (
+                                        mbaExams.map((exam, examIdx) => (
+                                          <Link key={examIdx} href={exam.url}>
+                                            {exam.label}
+                                          </Link>
+                                        ))
+                                      ) : (
+                                        <span className="text-gray-500 text-sm">Loading exams...</span>
+                                      )}
+                                    </div>
+                                  );
+                                }
+                                
+                                return (
+                                  <div key={secIdx} className="type_of_navigation_wrap">
+                                    <p>{section.title}</p>
+                                    {section.links.map((link: any, linkIdx: any) => (
+                                      <Link key={linkIdx} href={link.url}>{link.label}</Link>
+                                    ))}
+                                  </div>
+                                );
+                              })}
                         </>
                       )}
                     </div>
